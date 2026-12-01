@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <title>{% block title %}FRAMEWORK{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+  <script defer src="{{ url_for('static',filename='js/app.js') }}"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">F</span><span><b>{{ workspace_name }}</b><small>{{ workspace_tagline }}</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav-list">
+      <a class="nav-link {% if request.endpoint=='dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span>◫</span> Overview</a>
+      <a class="nav-link {% if request.endpoint in ['projects','create_project','edit_project','project_detail'] %}active{% endif %}" href="{{ url_for('projects') }}"><span>▤</span> Projects</a>
+      <a class="nav-link {% if request.endpoint=='assets' %}active{% endif %}" href="{{ url_for('assets') }}"><span>▧</span> Asset library</a>
+      <a class="nav-link {% if request.endpoint=='review_queue' %}active{% endif %}" href="{{ url_for('review_queue') }}"><span>◷</span> Review queue</a>
+    </nav>
+    <div class="nav-label">MANAGEMENT</div>
+    <nav class="nav-list">
+      {% if current_user.is_authenticated and current_user.role in ['Admin','Production Manager'] %}
+      <a class="nav-link {% if request.endpoint=='team' %}active{% endif %}" href="{{ url_for('team') }}"><span>♙</span> Team</a>
+      <a class="nav-link {% if request.endpoint=='activity' %}active{% endif %}" href="{{ url_for('activity') }}"><span>≋</span> Activity log</a>
+      <a class="nav-link {% if request.endpoint=='reports' %}active{% endif %}" href="{{ url_for('reports') }}"><span>▥</span> Reports</a>
+      {% endif %}
+      {% if current_user.is_authenticated and current_user.role=='Admin' %}
+      <a class="nav-link {% if request.endpoint=='settings' %}active{% endif %}" href="{{ url_for('settings') }}"><span>⚙</span> Settings</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-bottom"><span class="live-dot"></span> WORKSPACE ONLINE <small>FRAMEWORK · v1.0</small></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button class="mobile-menu" data-sidebar-toggle aria-label="Toggle navigation">☰</button>
+      <div class="crumb">FRAMEWORK <span>/</span> {% block breadcrumb %}Workspace{% endblock %}</div>
+      {% if current_user.is_authenticated %}
+      <form class="top-search" action="{{ url_for('global_search') }}"><span>⌕</span><input name="q" placeholder="Search workspace…" aria-label="Search workspace"></form>
+      <a class="notification-link" href="{{ url_for('notifications') }}" aria-label="Notifications">♧{% if unread_notifications %}<i>{{ unread_notifications }}</i>{% endif %}</a>
+      <div class="user-menu"><span class="avatar">{{ current_user.name[:1]|upper }}</span><span><b>{{ current_user.name }}</b><small>{{ current_user.role }}</small></span>
+        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button">Sign out</button></form>
+      </div>
+      {% endif %}
+    </header>
+    <section class="page-wrap">
+      {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}<button type="button" data-dismiss aria-label="Dismiss">×</button></div>{% endfor %}</div>{% endif %}{% endwith %}
+      {% block content %}{% endblock %}
+      <footer class="footer"><span>FRAMEWORK <em>· FILM PRODUCTION MANAGEMENT</em></span><span>PRIVATE PRODUCTION WORKSPACE</span></footer>
+    </section>
+  </main>
+</div>
+</body></html>

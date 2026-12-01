@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}{{ code }} | FRAMEWORK{% endblock %}{% block breadcrumb %}Error {{ code }}{% endblock %}
+{% block content %}<div class="empty error-state"><div class="eyebrow">REQUEST INTERRUPTED</div><h1>{{ code }}</h1><h2>{{ message }}</h2><a class="button button-gold" href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('login') }}">Return to workspace →</a></div>{% endblock %}
